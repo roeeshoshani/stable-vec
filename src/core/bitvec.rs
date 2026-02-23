@@ -156,6 +156,13 @@ impl<T> Core<T> for BitVecCore<T> {
             // memory layout.
             let size = new_cap.checked_mul(size_of::<T>())
                 .unwrap_or_else(|| capacity_overflow());
+
+            // Size must be less than or equal to `usize::MAX` in order to be used as the size of a `Layout`.
+            // This is also a precondition for `realloc`.
+            if size > isize::MAX as usize {
+                capacity_overflow();
+            }
+
             let new_elem_layout = Layout::from_size_align_unchecked(size, align_of::<T>());
 
             // (Re)allocate memory.
